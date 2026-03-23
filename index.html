@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你的名字 — 个人主页</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #1a1410;
+      --paper:  #f5f0e8;
+      --cream:  #ede7d9;
+      --accent: #c0392b;
+      --muted:  #7a6f63;
+      --border: #d4c9b8;
+      --serif:  'Playfair Display', Georgia, serif;
+      --sans:   'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── Noise Texture Overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ─── Navigation ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(245, 240, 232, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── Hero ─── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 4rem 4rem;
+      gap: 4rem;
+      position: relative;
+    }
+
+    .hero-text { max-width: 560px; }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-bio {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 420px;
+      margin-bottom: 2.5rem;
+      line-height: 1.8;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.85rem 2rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .hero-cta:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .avatar-frame {
+      width: 340px;
+      height: 420px;
+      position: relative;
+    }
+
+    .avatar-frame::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border: 1px solid var(--border);
+      transform: rotate(2deg);
+    }
+
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .avatar-placeholder svg {
+      width: 64px;
+      height: 64px;
+      opacity: 0.3;
+    }
+
+    /* 如果有照片，替换 .avatar-placeholder 为 img */
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-stats {
+      position: absolute;
+      bottom: -2rem;
+      right: -2rem;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 1.5rem 2rem;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 2rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.5);
+      margin-top: 0.3rem;
+    }
+
+    /* ─── Section Base ─── */
+    section {
+      padding: 6rem 4rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .section-num {
+      font-family: var(--serif);
+      font-size: 4rem;
+      color: var(--border);
+      line-height: 1;
+      font-style: italic;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      letter-spacing: -0.02em;
+    }
+
+    /* ─── About ─── */
+    #about {
+      background: var(--cream);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+    }
+
+    .about-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .detail-row {
+      display: flex;
+      gap: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      min-width: 80px;
+      padding-top: 0.15rem;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    /* ─── Education ─── */
+    #education { background: var(--paper); }
+
+    .edu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .edu-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 3rem;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .edu-item::before {
+      content: '';
+      position: absolute;
+      left: 160px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .edu-year {
+      font-family: var(--serif);
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+      padding-top: 0.2rem;
+    }
+
+    .edu-content { padding-left: 3rem; }
+
+    .edu-school {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .edu-degree {
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.8rem;
+    }
+
+    .edu-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* ─── Experience ─── */
+    #experience { background: var(--cream); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .exp-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 3rem;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .exp-item::before {
+      content: '';
+      position: absolute;
+      left: 160px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .exp-period {
+      font-family: var(--serif);
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+      padding-top: 0.2rem;
+      line-height: 1.5;
+    }
+
+    .exp-content { padding-left: 3rem; }
+
+    .exp-company {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .exp-role {
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.8rem;
+    }
+
+    .exp-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .exp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ─── Skills ─── */
+    #skills { background: var(--paper); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .skill-card {
+      padding: 2rem;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .skill-card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .skill-card-title {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .skill-card-list {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    /* ─── Contact ─── */
+    #contact {
+      background: var(--ink);
+      color: var(--paper);
+      text-align: center;
+    }
+
+    #contact .section-num { color: rgba(255,255,255,0.1); }
+    #contact .section-title { color: var(--paper); }
+
+    .contact-tagline {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-style: italic;
+      color: rgba(245,240,232,0.7);
+      margin-bottom: 3rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--paper);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.8rem 1.5rem;
+      border: 1px solid rgba(245,240,232,0.2);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .contact-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(245,240,232,0.3);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow { animation: fadeUp 0.6s ease both; }
+    h1            { animation: fadeUp 0.6s 0.1s ease both; }
+    .hero-bio     { animation: fadeUp 0.6s 0.2s ease both; }
+    .hero-cta     { animation: fadeUp 0.6s 0.3s ease both; }
+    .avatar-frame { animation: fadeUp 0.8s 0.2s ease both; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+
+      #hero {
+        grid-template-columns: 1fr;
+        padding: 7rem 1.5rem 3rem;
+        text-align: center;
+      }
+
+      .hero-eyebrow { justify-content: center; }
+      .hero-bio { margin-left: auto; margin-right: auto; }
+      .hero-cta { margin: 0 auto; }
+
+      .hero-visual { display: none; }
+
+      section { padding: 4rem 1.5rem; }
+
+      .about-grid,
+      .skills-grid { grid-template-columns: 1fr; gap: 2rem; }
+
+      .edu-item,
+      .exp-item {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+
+      .edu-item::before,
+      .exp-item::before { display: none; }
+
+      .edu-content,
+      .exp-content { padding-left: 0; }
+
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Navigation ─── -->
+  <nav>
+    <a href="#hero" class="nav-logo">你的名字</a>
+    <ul class="nav-links">
+      <li><a href="#about">关于</a></li>
+      <li><a href="#education">教育</a></li>
+      <li><a href="#experience">经历</a></li>
+      <li><a href="#skills">技能</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </nav>
+
+  <!-- ─── Hero ─── -->
+  <section id="hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">个人主页</p>
+      <h1>你好，<br/>我是<em>你的名字</em></h1>
+      <p class="hero-bio">
+        <!-- 一句话介绍自己，例如：产品经理 / 工程师 / 设计师，热爱 xxx，专注于 xxx 领域。 -->
+        在这里写一段简短的自我介绍，让访客快速了解你是谁、你做什么、你的热情所在。
+      </p>
+      <a href="#contact" class="hero-cta">
+        <span>联系我</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-visual">
+      <div class="avatar-frame">
+        <!-- 替换方式：删除 .avatar-placeholder，改为 <img src="your-photo.jpg" alt="你的名字" /> -->
+        <div class="avatar-placeholder">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="24" r="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 56c0-13.255 10.745-24 24-24s24 10.745 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>放置你的照片</span>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">X</span>
+          <span class="stat-label">年经验</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">X</span>
+          <span class="stat-label">个项目</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── About ─── -->
+  <section id="about">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">关于我</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          在这里写第一段关于自己的介绍，可以讲讲你的背景、成长经历或者职业转变的故事。
+        </p>
+        <p>
+          第二段可以写你的价值观、工作方式，或者你对所在领域的理解和热情。
+        </p>
+        <p>
+          第三段可以写一些个人兴趣爱好，让访客感受到你作为一个人的立体感。
+        </p>
+      </div>
+      <div class="about-details">
+        <div class="detail-row">
+          <span class="detail-label">姓名</span>
+          <span class="detail-value">你的全名</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">所在地</span>
+          <span class="detail-value">城市，省份</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">职位</span>
+          <span class="detail-value">你的职位 / 头衔</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">邮箱</span>
+          <span class="detail-value">your@email.com</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">语言</span>
+          <span class="detail-value">中文（母语）、英语</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Education ─── -->
+  <section id="education">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">教育背景</h2>
+    </div>
+    <div class="edu-list">
+
+      <!-- 教育经历 1 -->
+      <div class="edu-item">
+        <div class="edu-year">20XX — 20XX</div>
+        <div class="edu-content">
+          <h3 class="edu-school">大学名称</h3>
+          <p class="edu-degree">学位 · 专业名称</p>
+          <p class="edu-desc">可以写一些关于这段学习经历的描述，比如主修课程、获得的荣誉、参与的社团或研究项目等。</p>
+        </div>
+      </div>
+
+      <!-- 教育经历 2（可选） -->
+      <div class="edu-item">
+        <div class="edu-year">20XX — 20XX</div>
+        <div class="edu-content">
+          <h3 class="edu-school">高中 / 其他学校名称</h3>
+          <p class="edu-degree">高中文凭 · 理科 / 文科</p>
+          <p class="edu-desc">可选填写，或删除此条目。</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── Experience ─── -->
+  <section id="experience">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">工作经历</h2>
+    </div>
+    <div class="exp-list">
+
+      <!-- 工作经历 1（最近） -->
+      <div class="exp-item">
+        <div class="exp-period">20XX 至今</div>
+        <div class="exp-content">
+          <h3 class="exp-company">公司名称</h3>
+          <p class="exp-role">职位名称</p>
+          <p class="exp-desc">
+            描述你在这家公司的主要职责和成就。尽量用数字量化你的贡献，例如：负责 XX 产品的 XX 模块，带领 X 人团队，将 XX 指标提升了 XX%。
+          </p>
+          <div class="exp-tags">
+            <span class="tag">技能标签1</span>
+            <span class="tag">技能标签2</span>
+            <span class="tag">技能标签3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作经历 2 -->
+      <div class="exp-item">
+        <div class="exp-period">20XX — 20XX</div>
+        <div class="exp-content">
+          <h3 class="exp-company">上一家公司名称</h3>
+          <p class="exp-role">职位名称</p>
+          <p class="exp-desc">
+            描述你在这家公司的主要职责和成就。可以写项目背景、你的角色、取得的结果。
+          </p>
+          <div class="exp-tags">
+            <span class="tag">技能标签1</span>
+            <span class="tag">技能标签2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作经历 3（可继续添加） -->
+      <div class="exp-item">
+        <div class="exp-period">20XX — 20XX</div>
+        <div class="exp-content">
+          <h3 class="exp-company">更早的公司名称</h3>
+          <p class="exp-role">职位名称</p>
+          <p class="exp-desc">
+            描述你在这家公司的主要职责和成就。
+          </p>
+          <div class="exp-tags">
+            <span class="tag">技能标签1</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── Skills ─── -->
+  <section id="skills">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">专业技能</h2>
+    </div>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <div class="skill-card-icon">💡</div>
+        <h3 class="skill-card-title">技能类别 1</h3>
+        <ul class="skill-card-list">
+          <li>具体技能 / 工具 1</li>
+          <li>具体技能 / 工具 2</li>
+          <li>具体技能 / 工具 3</li>
+          <li>具体技能 / 工具 4</li>
+        </ul>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-card-icon">🛠</div>
+        <h3 class="skill-card-title">技能类别 2</h3>
+        <ul class="skill-card-list">
+          <li>具体技能 / 工具 1</li>
+          <li>具体技能 / 工具 2</li>
+          <li>具体技能 / 工具 3</li>
+          <li>具体技能 / 工具 4</li>
+        </ul>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-card-icon">🌐</div>
+        <h3 class="skill-card-title">技能类别 3</h3>
+        <ul class="skill-card-list">
+          <li>具体技能 / 工具 1</li>
+          <li>具体技能 / 工具 2</li>
+          <li>具体技能 / 工具 3</li>
+          <li>具体技能 / 工具 4</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── Contact ─── -->
+  <section id="contact">
+    <div class="section-header" style="justify-content:center;">
+      <span class="section-num">05</span>
+      <h2 class="section-title">联系我</h2>
+    </div>
+    <p class="contact-tagline">"期待与你交流，无论是合作机会还是一次简单的对话。"</p>
+    <div class="contact-links">
+      <a href="mailto:your@email.com" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+        邮件联系
+      </a>
+      <a href="https://linkedin.com/in/yourprofile" target="_blank" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com/yourusername" target="_blank" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+      <!-- 可以继续添加微信、微博等 -->
+    </div>
+  </section>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <span>© 2024 你的名字. 保留所有权利。</span>
+    <span>用心设计 · 用代码构建</span>
+  </footer>
+
+</body>
+</html>
